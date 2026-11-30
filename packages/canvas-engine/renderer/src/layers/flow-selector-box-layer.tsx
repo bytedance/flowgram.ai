@@ -79,7 +79,8 @@ export class FlowSelectorBoxLayer extends Layer<FlowSelectorBoxOptions> {
         .getRenderDatas(FlowNodeTransformData, false)
         .filter((transform) => {
           const { entity } = transform;
-          if (entity.originParent) {
+          // An explicitly unselectable origin parent leaves its child eligible for box selection.
+          if (entity.originParent && entity.originParent.getNodeMeta().selectable !== false) {
             return (
               this.nodeSelectable(entity, mousePos) &&
               this.nodeSelectable(entity.originParent, mousePos)
