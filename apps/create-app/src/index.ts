@@ -10,7 +10,11 @@ import inquirer from 'inquirer';
 import { Command } from 'commander';
 import chalk from 'chalk';
 
-import { assertProjectDestinationAvailable, scaffoldProject } from './scaffold';
+import {
+  assertProjectDestinationAvailable,
+  printProjectStartInstructions,
+  scaffoldProject,
+} from './scaffold';
 
 const program = new Command();
 const args = process.argv.slice(2);
@@ -78,10 +82,7 @@ const main = async () => {
     });
 
     console.log(chalk.green(`${folderName} Demo project created successfully!`));
-    console.log(chalk.yellow('Run the following commands to start:'));
-    console.log(chalk.cyan(`  cd ${folderName}`));
-    console.log(chalk.cyan('  npm install'));
-    console.log(chalk.cyan('  npm start'));
+    printProjectStartInstructions(folderName);
   } catch (error) {
     console.error('Error creating project:', error);
     return;
