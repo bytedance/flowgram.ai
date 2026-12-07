@@ -104,7 +104,7 @@ export class WorkflowApplication {
   public cancel(taskID: string): boolean {
     console.log('> PUT TaskCancel - taskID: ', taskID);
     const task = this.tasks.get(taskID);
-    if (!task) {
+    if (!task || task.context.statusCenter.workflow.terminated) {
       return false;
     }
     task.cancel();

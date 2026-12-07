@@ -261,7 +261,7 @@ TaskCancel API 返回一个 `TaskCancelOutput` 对象：
 TaskCancel API 可能会遇到以下错误情况：
 
 - **任务不存在**：当提供的 taskID 不存在时，返回 `{ success: false }`
-- **任务已完成**：当任务已经完成或已经取消时，无法再次取消
+- **任务已终止**：当任务已经成功、失败或取消时，返回 `{ success: false }`
 
 ### 使用示例
 
