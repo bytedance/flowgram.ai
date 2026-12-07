@@ -557,8 +557,8 @@ importers:
         version: 0.0.1
     devDependencies:
       '@babel/eslint-parser':
-        specifier: ~7.19.1
-        version: 7.19.1(@babel/core@7.28.4)(eslint@9.39.2(jiti@2.7.0))
+        specifier: ~7.28.5
+        version: 7.28.6(@babel/core@7.28.4)(eslint@9.39.2(jiti@2.7.0))
       '@eslint/eslintrc':
         specifier: 3.3.3
         version: 3.3.3
@@ -663,8 +663,8 @@ importers:
         version: 5.3.11(@babel/core@7.28.4)(react-dom@18.3.1(react@18.3.1))(react-is@18.3.1)(react@18.3.1)
     devDependencies:
       '@babel/eslint-parser':
-        specifier: ~7.19.1
-        version: 7.19.1(@babel/core@7.28.4)(eslint@9.39.2(jiti@2.7.0))
+        specifier: ~7.28.5
+        version: 7.28.6(@babel/core@7.28.4)(eslint@9.39.2(jiti@2.7.0))
       '@eslint/eslintrc':
         specifier: 3.3.3
         version: 3.3.3
@@ -1212,11 +1212,11 @@ importers:
         specifier: '>=7.11.0'
         version: 7.28.4
       '@babel/eslint-parser':
-        specifier: ~7.19.1
-        version: 7.19.1(@babel/core@7.28.4)(eslint@9.39.2(jiti@2.7.0))
+        specifier: ~7.28.5
+        version: 7.28.6(@babel/core@7.28.4)(eslint@9.39.2(jiti@2.7.0))
       '@babel/eslint-plugin':
         specifier: ^7.22.10
-        version: 7.27.1(@babel/eslint-parser@7.19.1(@babel/core@7.28.4)(eslint@9.39.2(jiti@2.7.0)))(eslint@9.39.2(jiti@2.7.0))
+        version: 7.27.1(@babel/eslint-parser@7.28.6(@babel/core@7.28.4)(eslint@9.39.2(jiti@2.7.0)))(eslint@9.39.2(jiti@2.7.0))
       '@babel/preset-env':
         specifier: ~7.20.2
         version: 7.20.2(@babel/core@7.28.4)
@@ -4789,12 +4789,12 @@ packages:
     resolution: {integrity: sha512-2BCOP7TN8M+gVDj7/ht3hsaO/B/n5oDbiAyyvnRlNOs+u1o+JWNYTQrmpuNp1/Wq2gcFrI01JAW+paEKDMx/CA==}
     engines: {node: '>=6.9.0'}
 
-  '@babel/eslint-parser@7.19.1':
-    resolution: {integrity: sha512-AqNf2QWt1rtu2/1rLswy6CDP7H9Oh3mMhk177Y67Rg8d7RD9WfOLLv8CGn6tisFvS2htm86yIe1yLF6I1UDaGQ==}
+  '@babel/eslint-parser@7.28.6':
+    resolution: {integrity: sha512-QGmsKi2PBO/MHSQk+AAgA9R6OHQr+VqnniFE0eMWZcVcfBZoA2dKn2hUsl3Csg/Plt9opRUWdY7//VXsrIlEiA==}
     engines: {node: ^10.13.0 || ^12.13.0 || >=14.0.0}
     peerDependencies:
-      '@babel/core': '>=7.11.0'
-      eslint: ^7.5.0 || ^8.0.0
+      '@babel/core': ^7.11.0
+      eslint: ^7.5.0 || ^8.0.0 || ^9.0.0
 
   '@babel/eslint-plugin@7.27.1':
     resolution: {integrity: sha512-vOG/EipZbIAcREK6XI4JRO3B3uZr70/KIhsrNLO9RXcgLMaW0sTsBpNeTpQUyelB0HsbWd45NIsuTgD3mqr/Og==}
@@ -14054,7 +14054,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/eslint-parser@7.19.1(@babel/core@7.28.4)(eslint@9.39.2(jiti@2.7.0))':
+  '@babel/eslint-parser@7.28.6(@babel/core@7.28.4)(eslint@9.39.2(jiti@2.7.0))':
     dependencies:
       '@babel/core': 7.28.4
       '@nicolo-ribaudo/eslint-scope-5-internals': 5.1.1-v1
@@ -14062,9 +14062,9 @@ snapshots:
       eslint-visitor-keys: 2.1.0
       semver: 6.3.1
 
-  '@babel/eslint-plugin@7.27.1(@babel/eslint-parser@7.19.1(@babel/core@7.28.4)(eslint@9.39.2(jiti@2.7.0)))(eslint@9.39.2(jiti@2.7.0))':
+  '@babel/eslint-plugin@7.27.1(@babel/eslint-parser@7.28.6(@babel/core@7.28.4)(eslint@9.39.2(jiti@2.7.0)))(eslint@9.39.2(jiti@2.7.0))':
     dependencies:
-      '@babel/eslint-parser': 7.19.1(@babel/core@7.28.4)(eslint@9.39.2(jiti@2.7.0))
+      '@babel/eslint-parser': 7.28.6(@babel/core@7.28.4)(eslint@9.39.2(jiti@2.7.0))
       eslint: 9.39.2(jiti@2.7.0)
       eslint-rule-composer: 0.3.0
 
