@@ -123,6 +123,19 @@ describe('WorkflowApplication task retention', () => {
     expect(app.tasks.size).toBe(0);
   });
 
+  it('reports false when cancelling a task that already reached a terminal state', async () => {
+    const app = new WorkflowApplication({ taskRetentionMs: 100 });
+    const { task, resolve } = createPendingTask();
+    const taskID = app.run(params);
+    // The workflow finishes before the cancel arrives, while the task is still retained.
+    task.context.statusCenter.workflow.success();
+    resolve({});
+    await task.processing;
+    expect(app.report(taskID)?.workflowStatus.status).toBe(WorkflowStatus.Succeeded);
+    expect(app.cancel(taskID)).toBe(false);
+    expect(app.report(taskID)?.workflowStatus.status).toBe(WorkflowStatus.Succeeded);
+  });
+
   it('rejects excess tasks before invoking the engine and accepts work after cleanup', async () => {
     const app = new WorkflowApplication({ maxTasks: 1, taskRetentionMs: 100 });
     const { task, resolve } = createPendingTask();
