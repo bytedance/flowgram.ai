@@ -107,6 +107,12 @@ export class WorkflowApplication {
     if (!task) {
       return false;
     }
+    // A workflow that already reached a terminal state ignores cancellation (the status
+    // transition is a no-op once `terminated` is set), so reporting success here would claim
+    // the task was cancelled when nothing changed.
+    if (task.context.statusCenter.workflow.terminated) {
+      return false;
+    }
     task.cancel();
     return true;
   }
