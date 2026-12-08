@@ -114,13 +114,15 @@ import { FixedLayoutEditorProvider, FixedLayoutPluginContext, EditorRenderer } f
 function App() {
   const ref = useRef<FixedLayoutPluginContext | undefined>();
 
-  useEffect(async () => {
-    const data = await request('https://xxxx/getJSON')
-    ref.current.document.fromJSON(data)
-    setTimeout(() => {
-      // Trigger canvas fitview after loading to center nodes automatically
-      ref.current.playground.config.fitView(ref.current.document.root.bounds.pad(30));
-    }, 100)
+  useEffect(() => {
+    void (async () => {
+      const data = await request('https://xxxx/getJSON')
+      ref.current.document.fromJSON(data)
+      setTimeout(() => {
+        // Trigger canvas fitview after loading to center nodes automatically
+        ref.current.playground.config.fitView(ref.current.document.root.bounds.pad(30));
+      }, 100)
+    })()
   }, [])
   return (
     <FixedLayoutEditorProvider ref={ref} {...otherProps}>
@@ -138,13 +140,15 @@ import { FixedLayoutEditorProvider, FixedLayoutPluginContext, EditorRenderer } f
 function App({ data }) {
   const ref = useRef<FixedLayoutPluginContext | undefined>();
 
-  useEffect(async () => {
-    // Reload canvas data when data changes
-    await ref.current.document.fromJSON(data)
-    setTimeout(() => {
-      // Trigger canvas fitview after loading to center nodes automatically
-      ref.current.playground.config.fitView(ref.current.document.root.bounds.pad(30));
-    }, 100)
+  useEffect(() => {
+    void (async () => {
+      // Reload canvas data when data changes
+      await ref.current.document.fromJSON(data)
+      setTimeout(() => {
+        // Trigger canvas fitview after loading to center nodes automatically
+        ref.current.playground.config.fitView(ref.current.document.root.bounds.pad(30));
+      }, 100)
+    })()
   }, [data])
   return (
     <FixedLayoutEditorProvider ref={ref} {...otherProps}>
