@@ -174,7 +174,7 @@ export namespace JsonSchemaUtils {
     if (ASTMatch.isMap(typeAST)) {
       return {
         type: 'map',
-        items: drilldownMap ? astToSchema(typeAST.valueType) : undefined,
+        additionalProperties: drilldownMap ? astToSchema(typeAST.valueType) : undefined,
       };
     }
 
