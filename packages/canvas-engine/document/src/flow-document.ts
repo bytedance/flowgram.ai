@@ -519,7 +519,7 @@ export class FlowDocument<T = FlowDocumentJSON> implements Disposable {
     register = FlowNodeRegistry.extend(register, extendRegisters);
     const defaultNodeMeta = DEFAULT_FLOW_NODE_META(type, this);
     defaultNodeMeta.spacing =
-      this.options?.constants?.[ConstantKeys.NODE_SPACING] || defaultNodeMeta.spacing;
+      this.options?.constants?.[ConstantKeys.NODE_SPACING] ?? defaultNodeMeta.spacing;
 
     const res = {
       ...customDefaultRegistry,
