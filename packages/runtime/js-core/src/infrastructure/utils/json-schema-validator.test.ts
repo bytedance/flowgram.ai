@@ -199,3 +199,61 @@ describe('JSONSchemaValidator', () => {
     });
   });
 });
+
+describe('JSONSchemaValidator own-property semantics', () => {
+  it('should reject a missing required property that names a prototype member', () => {
+    const schema: IJsonSchema = {
+      type: 'object',
+      properties: {},
+      required: ['constructor'],
+    };
+
+    const result = JSONSchemaValidator({ schema, value: {} });
+
+    expect(result.result).toBe(false);
+    expect(result.errorMessage).toContain('Missing required property "constructor"');
+  });
+
+  it('should not treat inherited members as present properties', () => {
+    const schema: IJsonSchema = {
+      type: 'object',
+      properties: {
+        toString: { type: 'string' },
+        hasOwnProperty: { type: 'string' },
+      },
+    };
+
+    const result = JSONSchemaValidator({ schema, value: {} });
+
+    expect(result.result).toBe(true);
+    expect(result.errorMessage).toBeUndefined();
+  });
+
+  it('should still validate a property that is genuinely own', () => {
+    const schema: IJsonSchema = {
+      type: 'object',
+      properties: { toString: { type: 'string' } },
+      required: ['toString'],
+    };
+
+    const present = JSONSchemaValidator({ schema, value: { toString: 'declared' } });
+    expect(present.result).toBe(true);
+
+    const wrongType = JSONSchemaValidator({ schema, value: { toString: 42 } });
+    expect(wrongType.result).toBe(false);
+    expect(wrongType.errorMessage).toContain('Expected string at toString');
+  });
+
+  it('should still fail when a genuinely own required property is missing', () => {
+    const schema: IJsonSchema = {
+      type: 'object',
+      properties: { payload: { type: 'string' } },
+      required: ['payload'],
+    };
+
+    const result = JSONSchemaValidator({ schema, value: {} });
+
+    expect(result.result).toBe(false);
+    expect(result.errorMessage).toContain('Missing required property "payload"');
+  });
+});
