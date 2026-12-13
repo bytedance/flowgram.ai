@@ -163,25 +163,27 @@ TaskReport API 返回一个 `TaskReportOutput` 对象，包含任务的执行报
 
 | 字段名 | 类型 | 描述 |
 | ------ | ---- | ---- |
-| workflow | WorkflowStatus | 工作流整体状态 |
-| nodes | `Record<string, NodeStatus>` | 各节点的执行状态 |
+| id | string | 任务标识符 |
+| inputs | WorkflowInputs | 工作流输入 |
+| outputs | WorkflowOutputs | 工作流输出 |
+| workflowStatus | StatusData | 工作流状态和耗时信息 |
+| reports | `Record<string, NodeReport>` | 各节点的状态、耗时和快照 |
+| messages | WorkflowMessages | 执行期间产生的消息 |
 
-`WorkflowStatus` 结构如下：
+报告中的 `StatusData` 使用以下状态值和字段：
 
 ```typescript
-interface WorkflowStatus {
-  status: 'idle' | 'processing' | 'success' | 'fail' | 'canceled';
+interface StatusData {
+  status: 'pending' | 'processing' | 'succeeded' | 'failed' | 'canceled';
   terminated: boolean;
-}
-```
-
-`NodeStatus` 结构如下：
-
-```typescript
-interface NodeStatus {
-  status: 'idle' | 'processing' | 'success' | 'fail' | 'canceled';
-  startTime?: number;
+  startTime: number;
   endTime?: number;
+  timeCost: number;
+}
+
+interface NodeReport extends StatusData {
+  id: string;
+  snapshots: Snapshot[];
 }
 ```
 
@@ -206,17 +208,19 @@ async function getTaskReport(taskID) {
       return;
     }
 
-    console.log('工作流状态:', report.workflow.status);
-    console.log('工作流是否终止:', report.workflow.terminated);
+    console.log('工作流状态:', report.workflowStatus.status);
+    console.log('工作流是否终止:', report.workflowStatus.terminated);
+    console.log('输入:', report.inputs);
+    console.log('输出:', report.outputs);
 
-    // 打印各节点状态
-    for (const [nodeId, nodeStatus] of Object.entries(report.nodes)) {
-      console.log(`节点 ${nodeId} 状态:`, nodeStatus.status);
-      if (nodeStatus.startTime) {
-        console.log(`节点 ${nodeId} 开始时间:`, new Date(nodeStatus.startTime).toLocaleString());
+    // 打印各节点状态和快照
+    for (const [nodeId, nodeReport] of Object.entries(report.reports)) {
+      console.log(`节点 ${nodeId} 状态:`, nodeReport.status);
+      if (nodeReport.startTime) {
+        console.log(`节点 ${nodeId} 开始时间:`, new Date(nodeReport.startTime).toLocaleString());
       }
-      if (nodeStatus.endTime) {
-        console.log(`节点 ${nodeId} 结束时间:`, new Date(nodeStatus.endTime).toLocaleString());
+      if (nodeReport.endTime) {
+        console.log(`节点 ${nodeId} 结束时间:`, new Date(nodeReport.endTime).toLocaleString());
       }
     }
 
@@ -230,8 +234,8 @@ async function getTaskReport(taskID) {
 ### 注意事项
 
 - 任务报告是实时的，可以多次调用 TaskReport API 来获取最新的执行状态
-- 如果工作流尚未终止（`workflow.terminated` 为 false），则工作流仍在执行中
-- 节点状态可能为 'idle'（未开始）、'processing'（执行中）、'success'（成功）、'fail'（失败）或 'canceled'（已取消）
+- 如果工作流尚未终止（`workflowStatus.terminated` 为 false），则工作流仍在执行中
+- 工作流和节点状态值为 `pending`、`processing`、`succeeded`、`failed` 或 `canceled`
 - 建议定期轮询任务报告，以监控工作流的执行进度
 
 ## TaskCancel API
@@ -355,7 +359,7 @@ async function waitForResult(taskID, pollingInterval = 1000, timeout = 60000) {
     const report = await TaskReportAPI({ taskID });
 
     // 如果任务已终止，获取结果
-    if (report && report.workflow.terminated) {
+    if (report && report.workflowStatus.terminated) {
       return await TaskResultAPI({ taskID });
     }
 
