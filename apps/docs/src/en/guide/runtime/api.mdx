@@ -163,25 +163,27 @@ TaskReport API returns a `TaskReportOutput` object containing the execution repo
 
 | Field | Type | Description |
 | ----- | ---- | ----------- |
-| workflow | WorkflowStatus | Overall status of the workflow |
-| nodes | `Record<string, NodeStatus>` | Execution status of each node |
+| id | string | Task identifier |
+| inputs | WorkflowInputs | Workflow inputs |
+| outputs | WorkflowOutputs | Workflow outputs |
+| workflowStatus | StatusData | Overall workflow status and timing |
+| reports | `Record<string, NodeReport>` | Per-node status, timing, and snapshots |
+| messages | WorkflowMessages | Messages emitted during execution |
 
-The `WorkflowStatus` structure is as follows:
+The report's `StatusData` uses these status values and fields:
 
 ```typescript
-interface WorkflowStatus {
-  status: 'idle' | 'processing' | 'success' | 'fail' | 'canceled';
+interface StatusData {
+  status: 'pending' | 'processing' | 'succeeded' | 'failed' | 'canceled';
   terminated: boolean;
-}
-```
-
-The `NodeStatus` structure is as follows:
-
-```typescript
-interface NodeStatus {
-  status: 'idle' | 'processing' | 'success' | 'fail' | 'canceled';
-  startTime?: number;
+  startTime: number;
   endTime?: number;
+  timeCost: number;
+}
+
+interface NodeReport extends StatusData {
+  id: string;
+  snapshots: Snapshot[];
 }
 ```
 
@@ -206,17 +208,19 @@ async function getTaskReport(taskID) {
       return;
     }
 
-    console.log('Workflow status:', report.workflow.status);
-    console.log('Workflow terminated:', report.workflow.terminated);
+    console.log('Workflow status:', report.workflowStatus.status);
+    console.log('Workflow terminated:', report.workflowStatus.terminated);
+    console.log('Inputs:', report.inputs);
+    console.log('Outputs:', report.outputs);
 
-    // Print status of each node
-    for (const [nodeId, nodeStatus] of Object.entries(report.nodes)) {
-      console.log(`Node ${nodeId} status:`, nodeStatus.status);
-      if (nodeStatus.startTime) {
-        console.log(`Node ${nodeId} start time:`, new Date(nodeStatus.startTime).toLocaleString());
+    // Print status and snapshots for each node
+    for (const [nodeId, nodeReport] of Object.entries(report.reports)) {
+      console.log(`Node ${nodeId} status:`, nodeReport.status);
+      if (nodeReport.startTime) {
+        console.log(`Node ${nodeId} start time:`, new Date(nodeReport.startTime).toLocaleString());
       }
-      if (nodeStatus.endTime) {
-        console.log(`Node ${nodeId} end time:`, new Date(nodeStatus.endTime).toLocaleString());
+      if (nodeReport.endTime) {
+        console.log(`Node ${nodeId} end time:`, new Date(nodeReport.endTime).toLocaleString());
       }
     }
 
@@ -230,8 +234,8 @@ async function getTaskReport(taskID) {
 ### Notes
 
 - The task report is real-time, you can call TaskReport API multiple times to get the latest execution status
-- If the workflow has not terminated (`workflow.terminated` is false), the workflow is still executing
-- Node status can be 'idle' (not started), 'processing' (executing), 'success' (successful), 'fail' (failed), or 'canceled' (canceled)
+- If the workflow has not terminated (`workflowStatus.terminated` is false), it is still executing
+- Workflow and node statuses are `pending`, `processing`, `succeeded`, `failed`, or `canceled`
 - It is recommended to poll the task report periodically to monitor the progress of the workflow
 
 ## TaskCancel API
@@ -355,7 +359,7 @@ async function waitForResult(taskID, pollingInterval = 1000, timeout = 60000) {
     const report = await TaskReportAPI({ taskID });
 
     // If task has terminated, get result
-    if (report && report.workflow.terminated) {
+    if (report && report.workflowStatus.terminated) {
       return await TaskResultAPI({ taskID });
     }
 
