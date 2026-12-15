@@ -261,7 +261,7 @@ TaskCancel API returns a `TaskCancelOutput` object:
 TaskCancel API may encounter the following error situations:
 
 - **Task does not exist**: When the provided taskID does not exist, returns `{ success: false }`
-- **Task already completed**: When the task has already completed or been canceled, it cannot be canceled again
+- **Task already terminal**: When the task has succeeded, failed or been canceled, returns `{ success: false }`
 
 ### Usage Example
 

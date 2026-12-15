@@ -88,6 +88,17 @@ describe('WorkflowApplication task retention', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it('does not cancel a retained successful workflow', async () => {
+    const app = new WorkflowApplication();
+    const taskID = app.run(params);
+    const outputs = await app.tasks.get(taskID)!.processing;
+
+    expect(app.report(taskID)?.workflowStatus.status).toBe(WorkflowStatus.Succeeded);
+    expect(app.cancel(taskID)).toBe(false);
+    expect(app.report(taskID)?.workflowStatus.status).toBe(WorkflowStatus.Succeeded);
+    expect(app.result(taskID)).toEqual(outputs);
+  });
+
   it('expires validation failures as well as successful tasks', async () => {
     const app = new WorkflowApplication({ taskRetentionMs: 100 });
     const taskID = app.run({ schema: { nodes: [], edges: [] }, inputs: {} });
@@ -113,6 +124,7 @@ describe('WorkflowApplication task retention', () => {
     const { task, resolve } = createPendingTask();
     const taskID = app.run(params);
     expect(app.cancel(taskID)).toBe(true);
+    expect(app.cancel(taskID)).toBe(false);
     await vi.advanceTimersByTimeAsync(1000);
     expect(app.tasks.has(taskID)).toBe(true);
     expect(() => app.run(params)).toThrow('Task capacity reached');
