@@ -110,13 +110,15 @@ import { FreeLayoutEditorProvider, FreeLayoutPluginContext, EditorRenderer } fro
 function App() {
   const ref = useRef<FreeLayoutPluginContext | undefined>();
 
-  useEffect(async () => {
-    const data = await request('https://xxxx/getJSON')
-    ref.current.document.fromJSON(data)
-    setTimeout(() => {
-      // 加载后触发画布的 fitview 让节点自动居中
-      ref.current.document.fitView()
-    }, 100)
+  useEffect(() => {
+    void (async () => {
+      const data = await request('https://xxxx/getJSON')
+      ref.current.document.fromJSON(data)
+      setTimeout(() => {
+        // 加载后触发画布的 fitview 让节点自动居中
+        ref.current.document.fitView()
+      }, 100)
+    })()
   }, [])
   return (
     <FreeLayoutEditorProvider ref={ref} {...otherProps}>
