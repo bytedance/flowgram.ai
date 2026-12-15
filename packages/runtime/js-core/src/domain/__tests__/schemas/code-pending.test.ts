@@ -14,15 +14,18 @@ import { WorkflowRuntimeContainer } from '../../container';
 import { TestSchemas } from '.';
 
 const container = WorkflowRuntimeContainer.instance;
-const execute = async (content: string, Executor = CodeExecutor) => {
+const execute = async (
+  content: unknown,
+  { Executor = CodeExecutor, inputs = { input: 'hello' } } = {}
+) => {
   const runtime = WorkflowRuntimeContext.create();
-  runtime.init({ schema: structuredClone(TestSchemas.codeSchema), inputs: { input: 'hello' } });
+  runtime.init({ schema: structuredClone(TestSchemas.codeSchema), inputs });
   const node = runtime.document.nodes.find((item) => item.id === 'code_0')!;
   node.data.script.content = content;
   try {
     return await new Executor().execute({
       node,
-      inputs: { input: 'hello' },
+      inputs,
       container,
       runtime,
       snapshot: runtime.snapshotCenter.create({ nodeID: node.id, data: node.data }),
@@ -31,6 +34,43 @@ const execute = async (content: string, Executor = CodeExecutor) => {
     runtime.dispose();
   }
 };
+
+describe('CodeExecutor isolation', () => {
+  it('rejects non-string scripts instead of coercing them to source', async () => {
+    await expect(execute(['async function main() { return 42; }'])).rejects.toThrow(
+      'Code content must be a string'
+    );
+  });
+
+  it('keeps Node.js globals out of workflow scripts', async () => {
+    await expect(
+      execute(`function main() {
+        return [typeof process, typeof require, typeof module, typeof Buffer];
+      }`)
+    ).resolves.toStrictEqual({
+      outputs: { result: ['undefined', 'undefined', 'undefined', 'undefined'] },
+    });
+  });
+
+  it('passes JSON keys as data without changing the parameter prototype', async () => {
+    const inputs = JSON.parse('{"__proto__":{"inherited":true},"input":"hello"}');
+    await expect(
+      execute(
+        `const main = async ({ params }) => ({
+          own: Object.hasOwn(params, '__proto__'),
+          inherited: 'inherited' in params,
+          input: params.input
+        });`,
+        { inputs }
+      )
+    ).resolves.toStrictEqual({ outputs: { own: true, inherited: false, input: 'hello' } });
+  });
+
+  it('requires a callable main in each fresh context', async () => {
+    await execute('function main() { return 1; }');
+    await expect(execute('const other = 1;')).rejects.toThrow('main function is required');
+  });
+});
 
 describe('CodeExecutor pending jobs', () => {
   it.each([
@@ -142,7 +182,7 @@ describe('CodeExecutor pending job resources', () => {
     const module = await actual.newQuickJSWASMModule();
     vi.doMock('quickjs-emscripten', () => ({ ...actual, getQuickJS: async () => module }));
     const { CodeExecutor: FreshExecutor } = await import('@nodes/code');
-    const run = (content: string) => execute(content, FreshExecutor);
+    const run = (content: string) => execute(content, { Executor: FreshExecutor });
     const contexts: quickJS.QuickJSContext[] = [];
     const createContext = module.newContext.bind(module);
     const create = vi.spyOn(module, 'newContext').mockImplementation((...args) => {
