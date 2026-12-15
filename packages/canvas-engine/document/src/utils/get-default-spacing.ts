@@ -16,6 +16,6 @@ import { FlowNodeEntity } from '../entities/flow-node-entity';
  */
 export const getDefaultSpacing = (node: FlowNodeEntity, key: string, defaultSpacing?: number) => {
   const flowDocumentOptions = node.getService<FlowDocumentOptions>(FlowDocumentOptions);
-  const spacing = flowDocumentOptions?.constants?.[key] || defaultSpacing || DEFAULT_SPACING[key];
+  const spacing = flowDocumentOptions?.constants?.[key] ?? defaultSpacing ?? DEFAULT_SPACING[key];
   return spacing;
 };
