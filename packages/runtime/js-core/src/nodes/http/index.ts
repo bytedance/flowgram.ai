@@ -30,14 +30,12 @@ export class HTTPExecutor implements INodeExecutor {
 
   public async execute(context: ExecutionContext): Promise<ExecutionResult> {
     const inputs = this.parseInputs(context);
-    const response = await this.request(inputs);
+    const { response, responseBody } = await this.request(inputs);
 
     const responseHeaders: Record<string, string> = {};
     response.headers.forEach((value, key) => {
       responseHeaders[key] = value;
     });
-
-    const responseBody = await response.text();
 
     return {
       outputs: {
@@ -48,7 +46,9 @@ export class HTTPExecutor implements INodeExecutor {
     };
   }
 
-  private async request(inputs: HTTPExecutorInputs): Promise<Response> {
+  private async request(
+    inputs: HTTPExecutorInputs
+  ): Promise<{ response: Response; responseBody: string }> {
     const { method, url, headers, params, bodyType, body, retryTimes, timeout } = inputs;
 
     // Build URL with query parameters
@@ -73,7 +73,8 @@ export class HTTPExecutor implements INodeExecutor {
           ...requestOptions,
           signal: AbortSignal.timeout(timeout),
         });
-        return response;
+        const responseBody = await response.text();
+        return { response, responseBody };
       } catch (error) {
         lastError = error as Error;
         if (attempt < retryTimes) {

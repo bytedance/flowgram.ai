@@ -265,6 +265,64 @@ describe('WorkflowRuntime http schema', () => {
     expect(secondSignal.aborted).toBe(false);
   });
 
+  it('should retry when reading the response body fails', async () => {
+    const brokenBody = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('partial lesson'));
+        controller.error(new TypeError('Connection terminated during body download'));
+      },
+    });
+    mockFetch
+      .mockResolvedValueOnce(new Response(brokenBody, { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response('Complete lesson', {
+          status: 200,
+          headers: { 'content-type': 'text/plain' },
+        })
+      );
+
+    const engine = container.get<IEngine>(IEngine);
+    const { context, processing } = engine.invoke({
+      schema: structuredClone(TestSchemas.httpSchema),
+      inputs: { host: 'api.example.com', path: '/lesson' },
+    });
+
+    const result = await processing;
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(context.statusCenter.workflow.status).toBe(WorkflowStatus.Succeeded);
+    expect(result).toMatchObject({ res: 'Complete lesson', code: 200 });
+  });
+
+  it.each([0, 1])('should stop after body failures exhaust %s retries', async (retryTimes) => {
+    mockFetch.mockImplementation(
+      () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.error(new TypeError('Body download interrupted'));
+            },
+          }),
+          { status: 200 }
+        )
+    );
+    const schema = structuredClone(TestSchemas.httpSchema);
+    const httpNode = schema.nodes.find((node) => node.id === 'http_0');
+    if (!httpNode) {
+      throw new Error('HTTP test node not found');
+    }
+    httpNode.data.timeout.retryTimes = retryTimes;
+    const engine = container.get<IEngine>(IEngine);
+    const { context, processing } = engine.invoke({
+      schema,
+      inputs: { host: 'api.example.com', path: '/lesson' },
+    });
+    await expect(processing).resolves.toEqual({});
+    expect(mockFetch).toHaveBeenCalledTimes(retryTimes + 1);
+    expect(context.statusCenter.workflow.status).toBe(WorkflowStatus.Failed);
+    const report = context.reporter.export();
+    expect(report.reports.http_0.status).toBe(WorkflowStatus.Failed);
+    expect(report.reports.end_0).toBeUndefined();
+  });
   it('should handle network error', async () => {
     // Mock network error
     mockFetch.mockRejectedValueOnce(new Error('Network error'));
