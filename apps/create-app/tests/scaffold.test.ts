@@ -7,11 +7,11 @@ import path from 'path';
 import os from 'os';
 import http from 'http';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as tar from 'tar';
 import fs from 'fs-extra';
 
-import { scaffoldProject } from '../src/scaffold';
+import { printProjectStartInstructions, scaffoldProject } from '../src/scaffold';
 
 const temporaryRoots: string[] = [];
 const servers: http.Server[] = [];
@@ -123,6 +123,21 @@ afterEach(async () => {
     )
   );
   await Promise.all(temporaryRoots.splice(0).map((root) => fs.remove(root)));
+});
+
+describe('printProjectStartInstructions', () => {
+  it.each([
+    ['demo-nextjs', 'npm run dev'],
+    ['demo-free-layout', 'npm start'],
+  ])('prints the startup command for %s', (folderName, command) => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      printProjectStartInstructions(folderName);
+      expect(log).toHaveBeenLastCalledWith(expect.stringContaining(`  ${command}`));
+    } finally {
+      log.mockRestore();
+    }
+  });
 });
 
 describe('scaffoldProject', () => {

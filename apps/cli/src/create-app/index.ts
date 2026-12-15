@@ -10,6 +10,7 @@ import inquirer from 'inquirer';
 import chalk from 'chalk';
 import {
   assertProjectDestinationAvailable,
+  printProjectStartInstructions,
   scaffoldProject,
 } from '@flowgram.ai/create-app/scaffold';
 
@@ -77,10 +78,7 @@ export const createApp = async (projectName?: string) => {
     });
 
     console.log(chalk.green(`${folderName} Demo project created successfully!`));
-    console.log(chalk.yellow('Run the following commands to start:'));
-    console.log(chalk.cyan(`  cd ${folderName}`));
-    console.log(chalk.cyan('  npm install'));
-    console.log(chalk.cyan('  npm start'));
+    printProjectStartInstructions(folderName);
   } catch (error) {
     console.error('Error creating project:', error);
     return;

@@ -10,6 +10,7 @@ import http from 'http';
 
 import * as tar from 'tar';
 import fs from 'fs-extra';
+import chalk from 'chalk';
 
 export interface ScaffoldProjectOptions {
   targetDir: string;
@@ -18,6 +19,14 @@ export interface ScaffoldProjectOptions {
   flowgramVersion: string;
   onDownload?: (url: string) => void;
 }
+
+export const printProjectStartInstructions = (folderName: string): void => {
+  const start = folderName === 'demo-nextjs' ? 'npm run dev' : 'npm start';
+  console.log(chalk.yellow('Run the following commands to start:'));
+  console.log(chalk.cyan(`  cd ${folderName}`));
+  console.log(chalk.cyan('  npm install'));
+  console.log(chalk.cyan(`  ${start}`));
+};
 
 const updateFlowGramVersions = (
   dependencies: Record<string, string> | undefined,
