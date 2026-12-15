@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@babel/core": ">=7.11.0",
-    "@babel/eslint-parser": "~7.19.1",
+    "@babel/eslint-parser": "~7.28.5",
     "@babel/eslint-plugin": "^7.22.10",
     "@babel/preset-env": "~7.20.2",
     "@babel/preset-react": "~7.13.13",

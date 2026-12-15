@@ -51,7 +51,7 @@
     "@tailwindcss/postcss": "^4",
     "tailwindcss": "^4",
     "eslint": "^9.0.0",
-    "@babel/eslint-parser": "~7.19.1",
+    "@babel/eslint-parser": "~7.28.5",
     "eslint-plugin-json": "^4.0.1",
     "eslint-plugin-next": "0.0.0",
     "eslint-config-next": "^15.3.1",
