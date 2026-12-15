@@ -84,7 +84,7 @@ const main = async () => {
     console.log(chalk.cyan('  npm start'));
   } catch (error) {
     console.error('Error creating project:', error);
-    return;
+    process.exitCode = 1;
   }
 };
 
