@@ -116,6 +116,10 @@ npm start
 - [NNDeploy](https://github.com/NNDeploy/nndeploy) 是一个基于工作流的多平台 AI 部署工具。
 - [Certimate](https://github.com/certimate-go/certimate) 是开源的 SSL 证书管理工具，借助可视化工作流帮助你自动申请与部署证书；它也是官方文档列出的 Let's Encrypt ACME 客户端选项之一。
 
+## 🧩 社区生态
+
+- [FlowGram.vue](https://github.com/Crayon-hua/flowgram-vue) 是社区维护的 FlowGram.AI **Vue 3** 移植版本，完整保留 Playground + Layer + Inversify 画布内核，零 React 依赖且不绑定第三方 UI 组件库，提供[在线试玩与中文文档](https://crayon-hua.github.io/flowgram-vue/)。
+
 ## 📬 联系我们
 
 - 问题反馈： [Issues](https://github.com/bytedance/flowgram.ai/issues)

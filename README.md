@@ -116,6 +116,10 @@ The documentation is divided into several sections:
 - [NNDeploy](https://github.com/NNDeploy/nndeploy) is a workflow-based multi-platform ai deployment tool.
 - [Certimate](https://github.com/certimate-go/certimate)  is an open-source SSL certificate management tool that helps you automatically apply for and deploy SSL certificates with a visual workflow. It is one of the ACME client options listed in the official documentation of Let's Encrypt.
 
+## 🧩 Community Ecosystem
+
+- [FlowGram.vue](https://github.com/Crayon-hua/flowgram-vue) is a community-maintained **Vue 3** port of FlowGram.AI, keeping the Playground + Layer + Inversify canvas kernel with zero React dependencies, framework-agnostic CSS materials, and [live playgrounds](https://crayon-hua.github.io/flowgram-vue/).
+
 ## 📬 Contact us
 
 - Issues: [Issues](https://github.com/bytedance/flowgram.ai/issues)
