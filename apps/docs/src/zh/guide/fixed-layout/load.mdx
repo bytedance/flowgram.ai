@@ -115,17 +115,33 @@ function App({ data }) {
 
 import { FixedLayoutEditorProvider, FixedLayoutPluginContext, EditorRenderer } from '@flowgram.ai/fixed-layout-editor'
 
-function App() {
-  const ref = useRef<FixedLayoutPluginContext | undefined>();
+import { useEffect, useRef } from 'react';
 
-  useEffect(async () => {
-    const data = await request('https://xxxx/getJSON')
-    ref.current.document.fromJSON(data)
-    setTimeout(() => {
-      // 加载后触发画布的 fitview 让节点自动居中
-      ref.current.playground.config.fitView(ref.current.document.root.bounds.pad(30));
-    }, 100)
-  }, [])
+function App() {
+  const ref = useRef<FixedLayoutPluginContext>(null);
+
+  useEffect(() => {
+    const editor = ref.current!;
+    let ignore = false;
+    let fitViewTimer: ReturnType<typeof setTimeout> | undefined;
+
+    async function load() {
+      const data = await request('https://xxxx/getJSON');
+      if (ignore) return;
+
+      editor.document.fromJSON(data);
+      fitViewTimer = setTimeout(() => {
+        // 加载后触发画布的 fitview 让节点自动居中
+        editor.playground.config.fitView(editor.document.root.bounds.pad(30));
+      }, 100);
+    }
+
+    void load();
+    return () => {
+      ignore = true;
+      clearTimeout(fitViewTimer);
+    };
+  }, []);
   return (
     <FixedLayoutEditorProvider ref={ref} {...otherProps}>
       <EditorRenderer className="demo-editor" />
@@ -140,17 +156,21 @@ function App() {
 
 import { FixedLayoutEditorProvider, FixedLayoutPluginContext, EditorRenderer } from '@flowgram.ai/fixed-layout-editor'
 
-function App({ data }) {
-  const ref = useRef<FixedLayoutPluginContext | undefined>();
+import { useEffect, useRef } from 'react';
 
-  useEffect(async () => {
+function App({ data }) {
+  const ref = useRef<FixedLayoutPluginContext>(null);
+
+  useEffect(() => {
+    const editor = ref.current!;
     // 当 data 变化时候重新加载画布数据
-    await ref.current.document.fromJSON(data)
-    setTimeout(() => {
+    editor.document.fromJSON(data);
+    const fitViewTimer = setTimeout(() => {
       // 加载后触发画布的 fitview 让节点自动居中
-      ref.current.playground.config.fitView(ref.current.document.root.bounds.pad(30));
-    }, 100)
-  }, [data])
+      editor.playground.config.fitView(editor.document.root.bounds.pad(30));
+    }, 100);
+    return () => clearTimeout(fitViewTimer);
+  }, [data]);
   return (
     <FixedLayoutEditorProvider ref={ref} {...otherProps}>
       <EditorRenderer className="demo-editor" />

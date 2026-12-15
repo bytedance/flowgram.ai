@@ -111,17 +111,33 @@ function App({ data }) {
 ```tsx pure
 import { FixedLayoutEditorProvider, FixedLayoutPluginContext, EditorRenderer } from '@flowgram.ai/fixed-layout-editor'
 
-function App() {
-  const ref = useRef<FixedLayoutPluginContext | undefined>();
+import { useEffect, useRef } from 'react';
 
-  useEffect(async () => {
-    const data = await request('https://xxxx/getJSON')
-    ref.current.document.fromJSON(data)
-    setTimeout(() => {
-      // Trigger canvas fitview after loading to center nodes automatically
-      ref.current.playground.config.fitView(ref.current.document.root.bounds.pad(30));
-    }, 100)
-  }, [])
+function App() {
+  const ref = useRef<FixedLayoutPluginContext>(null);
+
+  useEffect(() => {
+    const editor = ref.current!;
+    let ignore = false;
+    let fitViewTimer: ReturnType<typeof setTimeout> | undefined;
+
+    async function load() {
+      const data = await request('https://xxxx/getJSON');
+      if (ignore) return;
+
+      editor.document.fromJSON(data);
+      fitViewTimer = setTimeout(() => {
+        // Trigger canvas fitview after loading to center nodes automatically
+        editor.playground.config.fitView(editor.document.root.bounds.pad(30));
+      }, 100);
+    }
+
+    void load();
+    return () => {
+      ignore = true;
+      clearTimeout(fitViewTimer);
+    };
+  }, []);
   return (
     <FixedLayoutEditorProvider ref={ref} {...otherProps}>
       <EditorRenderer className="demo-editor" />
@@ -135,17 +151,21 @@ function App() {
 ```tsx pure
 import { FixedLayoutEditorProvider, FixedLayoutPluginContext, EditorRenderer } from '@flowgram.ai/fixed-layout-editor'
 
-function App({ data }) {
-  const ref = useRef<FixedLayoutPluginContext | undefined>();
+import { useEffect, useRef } from 'react';
 
-  useEffect(async () => {
+function App({ data }) {
+  const ref = useRef<FixedLayoutPluginContext>(null);
+
+  useEffect(() => {
+    const editor = ref.current!;
     // Reload canvas data when data changes
-    await ref.current.document.fromJSON(data)
-    setTimeout(() => {
+    editor.document.fromJSON(data);
+    const fitViewTimer = setTimeout(() => {
       // Trigger canvas fitview after loading to center nodes automatically
-      ref.current.playground.config.fitView(ref.current.document.root.bounds.pad(30));
-    }, 100)
-  }, [data])
+      editor.playground.config.fitView(editor.document.root.bounds.pad(30));
+    }, 100);
+    return () => clearTimeout(fitViewTimer);
+  }, [data]);
   return (
     <FixedLayoutEditorProvider ref={ref} {...otherProps}>
       <EditorRenderer className="demo-editor" />

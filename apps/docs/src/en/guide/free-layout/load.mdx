@@ -104,17 +104,33 @@ function App({ data }) {
 ```tsx pure
 import { FreeLayoutEditorProvider, FreeLayoutPluginContext, EditorRenderer } from '@flowgram.ai/free-layout-editor'
 
-function App() {
-  const ref = useRef<FreeLayoutPluginContext | undefined>();
+import { useEffect, useRef } from 'react';
 
-  useEffect(async () => {
-    const data = await request('https://xxxx/getJSON')
-    ref.current.document.fromJSON(data)
-    setTimeout(() => {
-      // Trigger canvas fitview after loading to center nodes automatically
-      ref.current.document.fitView()
-    }, 100)
-  }, [])
+function App() {
+  const ref = useRef<FreeLayoutPluginContext>(null);
+
+  useEffect(() => {
+    const editor = ref.current!;
+    let ignore = false;
+    let fitViewTimer: ReturnType<typeof setTimeout> | undefined;
+
+    async function load() {
+      const data = await request('https://xxxx/getJSON');
+      if (ignore) return;
+
+      editor.document.fromJSON(data);
+      fitViewTimer = setTimeout(() => {
+        // Trigger canvas fitview after loading to center nodes automatically
+        editor.document.fitView();
+      }, 100);
+    }
+
+    void load();
+    return () => {
+      ignore = true;
+      clearTimeout(fitViewTimer);
+    };
+  }, []);
   return (
     <FreeLayoutEditorProvider ref={ref} {...otherProps}>
       <EditorRenderer className="demo-editor" />
