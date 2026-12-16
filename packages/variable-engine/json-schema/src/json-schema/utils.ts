@@ -174,7 +174,9 @@ export namespace JsonSchemaUtils {
     if (ASTMatch.isMap(typeAST)) {
       return {
         type: 'map',
-        items: drilldownMap ? astToSchema(typeAST.valueType) : undefined,
+        // schemaToAST reads the map value type from additionalProperties;
+        // `items` is the array field and would drop the value type.
+        additionalProperties: drilldownMap ? astToSchema(typeAST.valueType) : undefined,
       };
     }
 
