@@ -48,6 +48,19 @@ describe('promise utils', () => {
     ).toEqual([1]);
   });
 
+  test('PromisePool/invalid intervalCount still runs every task', async () => {
+    const tasks = [1, 2, 3].map(
+      (value) => () => Promise.resolve(value),
+    ) as PromiseTask<number>[];
+    // intervalCount <= 0 (or NaN) used to slice an empty batch and recurse
+    // on the same task list forever.
+    for (const intervalCount of [0, -1, Number.NaN]) {
+      const pool = new PromisePool({ intervalCount });
+      // eslint-disable-next-line no-await-in-loop
+      expect(await pool.run<number>(tasks)).toEqual([1, 2, 3]);
+    }
+  });
+
   test('PromisePool/retry', async () => {
     let execTimes = 0;
     const tasks: PromiseTask<number>[] = Array(10)

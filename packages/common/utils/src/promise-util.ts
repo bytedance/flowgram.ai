@@ -93,6 +93,13 @@ export class PromisePool {
 
   constructor(opts: PromisePoolOpts = PromisePoolOptsDefault) {
     this.opts = { ...PromisePoolOptsDefault, ...opts };
+    // A non-positive or NaN batch size slices an empty batch in run() and
+    // recurses on the same task list forever; clamp it to at least 1.
+    const { intervalCount } = this.opts;
+    this.opts.intervalCount =
+      Number.isFinite(intervalCount) && intervalCount >= 1
+        ? Math.floor(intervalCount)
+        : 1;
   }
 
   protected async tryToExec<T>(
