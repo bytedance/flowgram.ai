@@ -190,6 +190,28 @@ describe('objects', () => {
     });
   });
 
+  test('setByKey does not pollute prototypes via intermediate keys', async () => {
+    setByKey({}, '__proto__.pollutedBySetByKey', 'yes');
+    expect(({} as any).pollutedBySetByKey).toBeUndefined();
+    expect((Object.prototype as any).pollutedBySetByKey).toBeUndefined();
+
+    setByKey({}, 'constructor.prototype.pollutedBySetByKey', 'yes');
+    expect(({} as any).pollutedBySetByKey).toBeUndefined();
+    expect((Object.prototype as any).pollutedBySetByKey).toBeUndefined();
+
+    // a dangerous key nested below a normal key must not traverse either
+    const target: any = { a: {} };
+    setByKey(target, 'a.__proto__.pollutedBySetByKey', 'yes');
+    expect(({} as any).pollutedBySetByKey).toBeUndefined();
+    expect((Object.prototype as any).pollutedBySetByKey).toBeUndefined();
+  });
+
+  test('setByKey handles null target and null intermediate values', async () => {
+    expect(setByKey(null, 'a.b', 1)).toBeNull();
+    expect(setByKey({ a: null }, 'a.b', 1)).toEqual({ a: { b: 1 } });
+    expect(setByKey({ a: null }, 'a.b', 1, false)).toEqual({ a: null });
+  });
+
   test('NOOP', async () => {
     expect(NOOP()).toBeUndefined();
   });

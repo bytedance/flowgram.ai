@@ -139,7 +139,7 @@ export function setByKey(
   autoCreateObject = true,
   clone = false
 ): any {
-  if (typeof target !== 'object' || !key) return target;
+  if (!target || typeof target !== 'object' || !key) return target;
   if (clone) {
     target = { ...target };
   }
@@ -147,13 +147,17 @@ export function setByKey(
   const targetKeys = key.split('.');
   while (targetKeys.length > 0) {
     key = targetKeys.shift()!;
+    // Never traverse or assign through a dangerous key: reading
+    // target['__proto__'] (or 'constructor') yields the prototype chain,
+    // so writing below it would pollute Object.prototype.
+    if (!safeKey(key)) return originTarget;
     if (targetKeys.length === 0) {
-      target[safeKey(key)] = newValue;
+      target[key] = newValue;
       return originTarget;
     }
-    if (typeof target[key] !== 'object') {
+    if (!target[key] || typeof target[key] !== 'object') {
       if (!autoCreateObject) return originTarget;
-      target[safeKey(key)] = {};
+      target[key] = {};
     }
     if (clone) {
       if (Array.isArray(target[key])) {
