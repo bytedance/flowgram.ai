@@ -98,7 +98,7 @@ export class HistoryStack {
       console.warn('no history item found');
       return;
     }
-    const index = historyItem.operations.findIndex((op) => op.id === op.id);
+    const index = historyItem.operations.findIndex((operation) => operation.id === op.id);
     if (index < 0) {
       console.warn('no operation found');
       return;
