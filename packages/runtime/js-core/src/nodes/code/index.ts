@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { getQuickJS, shouldInterruptAfterDeadline } from 'quickjs-emscripten';
+import { getQuickJS, Scope, shouldInterruptAfterDeadline } from 'quickjs-emscripten';
 import {
   CodeNodeSchema,
   ExecutionContext,
@@ -35,9 +35,12 @@ export class CodeExecutor implements INodeExecutor {
   private parseInputs(context: ExecutionContext): CodeExecutorInputs {
     const codeNode = context.node as INode<CodeNodeSchema['data']>;
     const params = context.inputs;
-    const { language, content } = codeNode.data.script;
-    if (!content) {
+    const { language, content } = codeNode.data.script ?? {};
+    if (content == null || content === '') {
       throw new Error('Code content is required');
+    }
+    if (typeof content !== 'string') {
+      throw new Error('Code content must be a string');
     }
     return {
       params,
@@ -66,22 +69,28 @@ export class CodeExecutor implements INodeExecutor {
       // Interrupt execution if it runs longer than 1 minute.
       runtime.setInterruptHandler(shouldInterruptAfterDeadline(Date.now() + 60_000));
 
-      // Wrap user code: define main, inject params, call main, return result.
-      const wrappedCode = `
-'use strict';
+      const resultHandle = Scope.withScope((scope) => {
+        const json = scope.manage(context.newString(serializedParams));
+        const parse = scope.manage(
+          context.unwrapResult(context.evalCode('(json) => ({ params: JSON.parse(json) })'))
+        );
+        const args = scope.manage(
+          context.unwrapResult(context.callFunction(parse, context.undefined, json))
+        );
 
-${script.content}
-
-if (typeof main !== 'function') {
-  throw new Error('main function is required in the script');
-}
-
-const __params__ = ${serializedParams};
-main({ params: __params__ });
-`;
-
-      const evalResult = context.evalCode(wrappedCode);
-      const resultHandle = context.unwrapResult(evalResult);
+        const scriptResult = context.evalCode(script.content, 'code.js', {
+          type: 'global',
+          strict: true,
+        });
+        context.unwrapResult(scriptResult).dispose();
+        const main = scope.manage(
+          context.unwrapResult(context.evalCode('typeof main === "function" && main'))
+        );
+        if (context.typeof(main) !== 'function') {
+          throw new Error('main function is required in the script');
+        }
+        return context.unwrapResult(context.callFunction(main, context.undefined, args));
+      });
 
       let rawResult: unknown;
 
@@ -89,7 +98,9 @@ main({ params: __params__ });
         const promiseState = context.getPromiseState(resultHandle);
         if (promiseState.type === 'fulfilled') {
           rawResult = context.dump(promiseState.value);
-          promiseState.value.dispose();
+          if (!promiseState.notAPromise) {
+            promiseState.value.dispose();
+          }
         } else if (promiseState.type === 'rejected') {
           const errMsg = context.dump(promiseState.error);
           promiseState.error.dispose();
