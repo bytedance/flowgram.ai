@@ -13,6 +13,9 @@ export namespace Compare {
    */
   export function isChanged(oldProps: any, newProps: any, depth = 1, partial = true): boolean {
     if (oldProps === newProps) return false;
+    // typeof null === 'object', so without this guard null vs {} compares
+    // equal (no keys to iterate) and {} vs null throws in Object.keys.
+    if (oldProps === null || newProps === null) return true;
     if (depth === 0 || typeof oldProps !== 'object' || typeof newProps !== 'object') {
       return oldProps !== newProps;
     }
