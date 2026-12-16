@@ -44,6 +44,17 @@ describe('Compare', () => {
     expect(isChanged({ a: 1 }, { a: 1, b: 2 }, 1, false)).toBeTruthy();
   });
 
+  test('isChanged with null values', async () => {
+    expect(isChanged(null, null)).toBeFalsy();
+    expect(isChanged(null, {})).toBeTruthy();
+    expect(isChanged({}, null)).toBeTruthy();
+    expect(isChanged(null, { a: 1 })).toBeTruthy();
+    expect(isChanged({ a: 1 }, null)).toBeTruthy();
+    expect(isDeepChanged({ a: null }, { a: null })).toBeFalsy();
+    expect(isDeepChanged({ a: null }, { a: {} })).toBeTruthy();
+    expect(isDeepChanged({ a: {} }, { a: null })).toBeTruthy();
+  });
+
   test('isDeepChanged', async () => {
     expect(isDeepChanged({ a: 1 }, { a: 2 })).toBeTruthy();
     const node = { v: 1, l: null, r: null };
