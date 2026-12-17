@@ -45,6 +45,7 @@ export namespace JsonSchemaUtils {
               meta: {
                 title: _property.title,
                 description: _property.description,
+                default: _property.default,
               },
             })),
         });
@@ -125,6 +126,9 @@ export namespace JsonSchemaUtils {
                 }
                 if (property.meta?.description && schema) {
                   schema.description = property.meta.description;
+                }
+                if (property.meta?.default !== undefined && schema) {
+                  schema.default = property.meta.default;
                 }
 
                 return [property.key, schema!];

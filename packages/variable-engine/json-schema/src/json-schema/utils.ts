@@ -153,7 +153,7 @@ export namespace JsonSchemaUtils {
                 if (property.meta?.description && schema) {
                   schema.description = property.meta.description;
                 }
-                if (property.meta?.default && schema) {
+                if (property.meta?.default !== undefined && schema) {
                   schema.default = property.meta.default;
                 }
 
