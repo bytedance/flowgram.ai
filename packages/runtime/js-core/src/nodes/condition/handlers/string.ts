@@ -20,13 +20,14 @@ export const conditionStringHandler: ConditionHandler = (condition) => {
     const rightValue = condition.rightValue as string;
     return leftValue !== rightValue;
   }
-  if (operator === ConditionOperator.CONTAINS) {
+  if (operator === ConditionOperator.CONTAINS || operator === ConditionOperator.NOT_CONTAINS) {
     const rightValue = condition.rightValue as string;
-    return leftValue.includes(rightValue);
-  }
-  if (operator === ConditionOperator.NOT_CONTAINS) {
-    const rightValue = condition.rightValue as string;
-    return !leftValue.includes(rightValue);
+    // A reference can keep its declared string type without a value.
+    if (isNil(leftValue) || isNil(rightValue)) {
+      return false;
+    }
+    const contains = leftValue.includes(rightValue);
+    return operator === ConditionOperator.CONTAINS ? contains : !contains;
   }
   if (operator === ConditionOperator.IN) {
     const rightValue = condition.rightValue as string[];
