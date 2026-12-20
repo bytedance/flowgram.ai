@@ -28,6 +28,19 @@ export const conditionDateTimeHandler: ConditionHandler = (condition) => {
     return !isNil(leftValue);
   }
 
+  // new Date(null) is the Unix epoch, so a missing value must not be ordered
+  if (
+    [
+      ConditionOperator.GT,
+      ConditionOperator.GTE,
+      ConditionOperator.LT,
+      ConditionOperator.LTE,
+    ].includes(operator) &&
+    (isNil(leftValue) || isNil(condition.rightValue))
+  ) {
+    return false;
+  }
+
   // For comparison operations, parse both datetime values
   const leftTime = parseDateTime(leftValue).getTime();
   const rightValue = condition.rightValue as string;

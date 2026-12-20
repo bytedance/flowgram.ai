@@ -20,6 +20,18 @@ export const conditionNumberHandler: ConditionHandler = (condition) => {
     const rightValue = condition.rightValue as number;
     return leftValue !== rightValue;
   }
+  if (
+    [
+      ConditionOperator.GT,
+      ConditionOperator.GTE,
+      ConditionOperator.LT,
+      ConditionOperator.LTE,
+    ].includes(operator) &&
+    (isNil(leftValue) || isNil(condition.rightValue))
+  ) {
+    // JS coerces null to 0, so a missing value would compare as zero
+    return false;
+  }
   if (operator === ConditionOperator.GT) {
     const rightValue = condition.rightValue as number;
     return leftValue > rightValue;
