@@ -18,8 +18,9 @@ export namespace WorkflowRuntimeType {
       const iso8601Regex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z?$/;
       if (iso8601Regex.test(value)) {
         const date = new Date(value);
-        // Validate that the date is actually valid
-        if (!isNaN(date.getTime())) {
+        // Date can roll an invalid day into the next month. Check the date part in UTC.
+        const day = new Date(value.slice(0, 10)).getUTCDate();
+        if (!isNaN(date.getTime()) && day === Number(value.slice(8, 10))) {
           return WorkflowVariableType.DateTime;
         }
       }

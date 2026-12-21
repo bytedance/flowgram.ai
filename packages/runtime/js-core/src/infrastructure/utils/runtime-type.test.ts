@@ -60,8 +60,15 @@ describe('WorkflowRuntimeType', () => {
         expect(result).toBe(WorkflowVariableType.DateTime);
       });
 
+      it('should recognize a leap day in a leap year', () => {
+        const result = WorkflowRuntimeType.getWorkflowType('2024-02-29T12:00:00Z');
+        expect(result).toBe(WorkflowVariableType.DateTime);
+      });
+
       it('should return String for invalid datetime strings', () => {
         const invalidDateTimes = [
+          '2025-02-29T12:00:00Z', // Non-leap year
+          '2025-04-31T12:00:00', // April has 30 days
           '2025-13-11T12:05:49.000Z', // Invalid month
           '2025-09-32T12:05:49.000Z', // Invalid day
           '2025-09-11T25:05:49.000Z', // Invalid hour
