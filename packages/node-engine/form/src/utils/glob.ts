@@ -136,7 +136,7 @@ export namespace Glob {
 
   /**
    * Find all paths matched pattern in object. If withEmptyValue is true, it will include
-   * paths  whoes value is undefined.
+   * paths  whose value is undefined.
    * @param obj
    * @param pattern
    * @param withEmptyValue
@@ -222,7 +222,7 @@ export namespace Glob {
   }
 
   /**
-   * Find all paths matched pattern in object, including paths  whoes value is undefined.
+   * Find all paths matched pattern in object, including paths  whose value is undefined.
    * @param obj
    * @param pattern
    */

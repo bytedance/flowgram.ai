@@ -15,7 +15,7 @@ export const EndNodeRegistry: FlowNodeRegistry = {
   meta: {
     isNodeEnd: true, // Mark as end
     selectable: false, // End node cannot select
-    copyDisable: true, // End node canot copy
+    copyDisable: true, // End node cannot copy
     expandable: false, // disable expanded
   },
   info: {

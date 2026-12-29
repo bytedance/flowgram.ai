@@ -103,7 +103,7 @@ export class Playground<CONTEXT = PlaygroundContext> implements Disposable {
         this.contributions.forEach((contrib) => contrib.onAllLayersRendered?.(this));
       }),
     ]);
-    // Deafult entities added
+    // Default entities added
     const editStates =
       this.entityManager.createEntity<EditorStateConfigEntity>(EditorStateConfigEntity);
     this.entityManager.createEntity(PlaygroundConfigEntity);

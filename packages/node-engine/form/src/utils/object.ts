@@ -81,7 +81,7 @@ export function shallowSetIn(obj: any, path: string, value: any): any {
   }
 
   // Return original object if new value is the same as current
-  //  `pathArray[i] in obj` is to supoort set undefined value with unknown key
+  //  `pathArray[i] in obj` is to support set undefined value with unknown key
   if ((i === 0 ? obj : resVal)[pathArray[i]] === value && pathArray[i] in obj) {
     return obj;
   }
