@@ -80,7 +80,7 @@ export class ReactiveState<V extends Record<string, any>> extends ReactiveBaseSt
       this._proxyReadonlyValue = createProxy(this._value, {
         get: (target, key: string) => this.get(key),
         set: (newValue, key: string) => {
-          throw new Error(`[ReactiveState] Cannnot set readonly field "${key}"`);
+          throw new Error(`[ReactiveState] Cannot set readonly field "${key}"`);
         },
       });
     }

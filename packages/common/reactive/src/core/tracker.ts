@@ -24,7 +24,7 @@ export namespace Tracker {
   let _inFlush = false;
   // `true` if we are computing a computation now, either first time
   // or recompute.  This matches Tracker.active unless we are inside
-  // Tracker.nonreactive, which nullfies currentComputation even though
+  // Tracker.nonreactive, which nullifies currentComputation even though
   // an enclosing computation may still be running.
   let _inCompute = false;
   let _currentComputation: Computation | undefined = undefined;
@@ -197,7 +197,7 @@ export namespace Tracker {
   }
 
   /**
-   * True if we are computing a computation now, either first time or recompute.  This matches Tracker.active unless we are inside Tracker.nonreactive, which nullfies currentComputation even though an enclosing computation may still be running.
+   * True if we are computing a computation now, either first time or recompute.  This matches Tracker.active unless we are inside Tracker.nonreactive, which nullifies currentComputation even though an enclosing computation may still be running.
    */
   export function inFlush(): boolean {
     return _inFlush;
@@ -376,7 +376,7 @@ export namespace Tracker {
 
     /**
      * @summary Causes the function inside this computation to run and
-     * synchronously process all reactive updtes.
+     * synchronously process all reactive updates.
      * @locus Client
      */
     run() {
